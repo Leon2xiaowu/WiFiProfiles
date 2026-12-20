@@ -3,9 +3,14 @@ import CoreWLAN
 import SystemConfiguration
 
 final class Service: NSObject, NSXPCListenerDelegate, NetworkProtocol {
+    private func isConsoleUser(_ connection: NSXPCConnection?) -> Bool {
+        var uid: uid_t = 0
+        guard SCDynamicStoreCopyConsoleUser(nil, &uid, nil) != nil, uid != 0 else { return false }
+        return connection?.effectiveUserIdentifier == uid
+    }
+
     func listener(_ listener: NSXPCListener, shouldAcceptNewConnection c: NSXPCConnection) -> Bool {
-        guard c.effectiveUserIdentifier == ownerUID,
-              SCDynamicStoreCopyConsoleUser(nil, nil, nil) as String? == NSUserNameForOwner else {
+        guard isConsoleUser(c) else {
             AppLog.service.error("拒绝非当前授权用户的连接")
             return false
         }
@@ -22,7 +27,7 @@ final class Service: NSObject, NSXPCListenerDelegate, NetworkProtocol {
     }
 
     func configure(_ data: Data, device: String, reply: @escaping (Bool, String) -> Void) {
-        guard geteuid() == 0, data.count <= 4096,
+        guard isConsoleUser(NSXPCConnection.current()), geteuid() == 0, data.count <= 4096,
               let p = try? JSONDecoder().decode(Profile.self, from: data), p.valid,
               p.ssid.utf8.count <= 32, p.servers.count <= 16,
               !data.isEmpty, !([p.ip,p.mask,p.router,p.dns].contains { $0.utf8.contains(0) }),
