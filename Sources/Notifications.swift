@@ -6,9 +6,19 @@ extension Controller: UNUserNotificationCenterDelegate {
         // The standalone SwiftPM executable has no application bundle.
         guard Bundle.main.bundleIdentifier != nil else { return }
         UNUserNotificationCenter.current().delegate = self
+        if CommandLine.arguments.contains("--test-notification") {
+            let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "未知"
+            sendNotification(title: "WiFiProfiles 图标测试（构建 \(build)）",
+                             body: "请查看左侧是否显示蓝色 Wi-Fi 齿轮图标。")
+        }
     }
 
     func notifyApplied(automatic: Bool) {
+        sendNotification(title: "Wi-Fi 配置已应用",
+                         body: automatic ? "IPv4 已设为自动获取（DHCP）。" : "IPv4 已设为手动配置。")
+    }
+
+    private func sendNotification(title: String, body: String) {
         guard Bundle.main.bundleIdentifier != nil else { return }
         let center = UNUserNotificationCenter.current()
         center.requestAuthorization(options: [.alert]) { granted, error in
@@ -21,12 +31,14 @@ extension Controller: UNUserNotificationCenterDelegate {
                 return
             }
             let content = UNMutableNotificationContent()
-            content.title = "Wi-Fi 配置已应用"
-            content.body = automatic ? "IPv4 已设为自动获取（DHCP）。" : "IPv4 已设为手动配置。"
+            content.title = title
+            content.body = body
             let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
             center.add(request) { error in
                 if let error {
                     AppLog.app.error("发送配置通知失败，错误码 \((error as NSError).code)")
+                } else {
+                    AppLog.app.notice("通知已提交")
                 }
             }
         }
