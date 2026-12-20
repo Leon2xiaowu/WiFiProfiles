@@ -5,7 +5,8 @@ import CoreLocation
 
 @main
 struct WiFiProfiles: App {
-    private let control = Controller()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @AppStorage("showMenuBarIcon") private var showMenuBarIcon = true
     private static let menuIcon: NSImage = {
         let icon = NSImage(size: NSSize(width: 24, height: 18), flipped: false) { _ in
             let wifi = NSImage(systemSymbolName: "wifi", accessibilityDescription: nil)
@@ -26,8 +27,12 @@ struct WiFiProfiles: App {
     }()
 
     var body: some Scene {
-        MenuBarExtra {
-            Editor(control: control)
+        Settings {
+            Editor(control: delegate.control)
+        }
+
+        MenuBarExtra(isInserted: $showMenuBarIcon) {
+            Editor(control: delegate.control)
         } label: {
             Image(nsImage: Self.menuIcon)
                 .accessibilityLabel("WiFiProfiles")
@@ -35,7 +40,35 @@ struct WiFiProfiles: App {
     }
 }
 
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let control = Controller()
+    private var panel: NSWindow?
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if panel == nil {
+            let window = NSWindow(contentViewController: NSHostingController(rootView: Editor(control: control)))
+            window.title = "WiFiProfiles"
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.center()
+            panel = window
+        } else {
+            control.updateService()
+            control.refresh()
+        }
+        sender.activate(ignoringOtherApps: true)
+        panel?.makeKeyAndOrderFront(nil)
+        return false
+    }
+}
+
 struct Editor: View {
+    @AppStorage("showMenuBarIcon") private var showMenuBarIcon = true
     @AppStorage("profiles") private var data = Data()
     private var draft = State(initialValue: Profile())
     private var blocked = State(initialValue: false)
@@ -115,6 +148,11 @@ struct Editor: View {
                 Spacer()
                 Button("立即应用") { control.apply(draft.wrappedValue) }
                     .disabled(blocked.wrappedValue || !draft.wrappedValue.valid || draft.wrappedValue.ssid != control.link?.name)
+            }
+            HStack {
+                Toggle("显示菜单栏图标", isOn: $showMenuBarIcon)
+                Text("隐藏后，重新打开应用即可配置或退出。")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             if control.enabled {
                 Toggle("未知 Wi-Fi 恢复 DHCP 和自动 DNS", isOn: $control.fallback)

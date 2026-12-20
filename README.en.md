@@ -26,6 +26,8 @@ Open WiFiProfiles from Applications. The app is self-signed and has not been not
 3. Click Save Profile (保存配置). Networks with identical SSIDs share a profile. Update Profile (更新配置) overwrites it. Apply Now (立即应用) writes the form without saving it.
 4. Review the unknown-network fallback (未知 Wi-Fi 恢复 DHCP 和自动 DNS) before enabling automatic switching. Disabling fallback preserves the previous settings on unknown networks. Saving, deleting or refreshing can trigger matching again while automatic switching is on.
 
+Uncheck Show Menu Bar Icon (显示菜单栏图标) to hide the icon across launches. Open WiFiProfiles again from Applications to show the configuration panel. Closing the panel keeps the app running in the background. Click Quit (退出) to stop the app.
+
 ## Background service and removal
 
 By default, macOS may request administrator authorization for each change. To reduce repeated prompts, click 启用免重复授权, approve NetworkService under Login Items in System Settings, then click Test Connection (测试连接). This button checks communication and identity without writing network settings. Launch at Login (登录时启动) is independent.
