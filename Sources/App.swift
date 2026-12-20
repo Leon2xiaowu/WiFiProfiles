@@ -152,7 +152,7 @@ struct Editor: View {
                 Toggle("自动切换", isOn: $control.enabled)
                 Toggle("登录时启动", isOn: Binding(get: { control.login }, set: control.setLogin))
                 Spacer()
-                Button("立即应用") { control.apply(draft.wrappedValue) }
+                Button("立即应用") { control.apply(draft.wrappedValue, source: .manual) }
                     .disabled(blocked.wrappedValue || !draft.wrappedValue.valid || draft.wrappedValue.ssid != control.link?.name)
             }
             HStack {

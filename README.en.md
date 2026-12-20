@@ -42,7 +42,7 @@ Before moving or deleting the app, disable launch at login, click Uninstall Serv
 
 - **Lost connectivity?** Quitting or disabling automatic switching leaves changes in the current network location in place. Disable automatic switching, load the current network, select DHCP, clear DNS and click Apply Now. If a static address is required, restore your recorded settings in System Settings. The app attempts rollback on write failure. A successful write does not guarantee connectivity.
 - **Is a suggested address free?** The manual editor checks the current subnet using ping and ARP. Detected conflicts block saving and applying. Find and Fill (查找并填入) tries up to three candidates and only fills the form. Automatic switching skips these checks. Offline devices, client isolation, stale caches and DHCP leases can affect results. Reserve the address on your router when possible.
-- **Need diagnostics?** The app requests notification permission after the first successful write. Notifications omit SSIDs and addresses. Filter Console by the subsystem below or stream logs in Terminal.
+- **Need diagnostics?** The app requests notification permission after the first successful write. Notifications show the Wi-Fi name, profile source, and IPv4 and DNS modes without specific addresses. Lock Screen previews may show the Wi-Fi name. Filter Console by the subsystem below or stream logs in Terminal.
 
 ```sh
 /usr/bin/log stream --style compact --predicate 'subsystem == "com.leon.WiFiProfiles"' --level info

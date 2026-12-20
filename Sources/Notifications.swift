@@ -13,9 +13,9 @@ extension Controller: UNUserNotificationCenterDelegate {
         }
     }
 
-    func notifyApplied(automatic: Bool) {
-        sendNotification(title: "Wi-Fi 配置已应用",
-                         body: automatic ? "IPv4 已设为自动获取（DHCP）。" : "IPv4 已设为手动配置。")
+    func notifyApplied(_ profile: Profile, source: ProfileSource) {
+        let message = source.notification(for: profile)
+        sendNotification(title: message.title, body: message.body)
     }
 
     private func sendNotification(title: String, body: String) {

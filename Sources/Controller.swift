@@ -182,17 +182,17 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
         }
         if let saved = items[now.name] {
             AppLog.profile.notice("匹配到已保存配置")
-            apply(saved)
+            apply(saved, source: .saved)
         } else if fallback {
             AppLog.profile.notice("无匹配配置，回退到 DHCP")
-            apply(Profile(ssid: now.name))
+            apply(Profile(ssid: now.name), source: .fallback)
         } else {
             AppLog.profile.notice("无匹配配置，保留系统设置")
             status = "无匹配配置，保留系统设置"
         }
     }
 
-    func apply(_ profile: Profile) {
+    func apply(_ profile: Profile, source: ProfileSource) {
         guard let target = link, !busy else { return }
         handled = true
         busy = true
@@ -210,7 +210,7 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
                 }
                 AppLog.profile.notice("应用配置成功，\(result, privacy: .private)")
                 if result == NetworkWriter.appliedMessage {
-                    notifyApplied(automatic: profile.automatic)
+                    notifyApplied(profile, source: source)
                 }
                 message = result + " · " + target.name
             }
