@@ -28,6 +28,11 @@ ln -s /Applications "$tmp/image/Applications"
 cp Install.txt "$tmp/image/"
 hdiutil create -volname WiFiProfiles -srcfolder "$tmp/image" -format UDZO -fs HFS+ "$tmp/WiFiProfiles.dmg"
 hdiutil verify "$tmp/WiFiProfiles.dmg"
-ditto "$app" dist/WiFiProfiles.app
+# Replace the bundle as a unit so obsolete signed daemon plists cannot survive an upgrade.
+if [[ -e dist/WiFiProfiles.app ]]; then mv dist/WiFiProfiles.app "$tmp/previous.app"; fi
+if ! mv "$app" dist/WiFiProfiles.app; then
+    if [[ -e "$tmp/previous.app" ]]; then mv "$tmp/previous.app" dist/WiFiProfiles.app; fi
+    exit 1
+fi
 mv "$tmp/WiFiProfiles.dmg" dist/
 shasum -a 256 dist/WiFiProfiles.dmg
