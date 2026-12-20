@@ -26,8 +26,13 @@ struct Profile: Codable {
 @main
 struct WiFiProfiles: App {
     var body: some Scene {
-        MenuBarExtra("WiFiProfiles", systemImage: "wifi") {
+        MenuBarExtra {
             Editor()
+        } label: {
+            Image(systemName: "slider.horizontal.3")
+                .font(.system(size: 17, weight: .medium))
+                .imageScale(.large)
+                .accessibilityLabel("WiFiProfiles")
         }.menuBarExtraStyle(.window)
     }
 }
@@ -100,6 +105,6 @@ struct Editor: View {
                 }.disabled(!draft.wrappedValue.valid).buttonStyle(.borderedProminent)
             }
             Text("配置仅保存在本机，暂不会修改系统网络设置。").font(.caption).foregroundStyle(.secondary)
-        }.padding().frame(width: 390).onAppear { refresh() }
+        }.padding(20).frame(width: 460).onAppear { refresh() }
     }
 }
