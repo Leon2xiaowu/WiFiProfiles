@@ -37,10 +37,10 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
     @Published var status = ""
     @Published var login = SMAppService.mainApp.status == .enabled
     @Published var busy = false
-    @Published var enabled = UserDefaults.standard.bool(forKey: "switch") {
+    @Published var enabled = (UserDefaults.standard.object(forKey: "switch") as? Bool) ?? true {
         didSet { UserDefaults.standard.set(enabled, forKey: "switch"); reset() }
     }
-    @Published var fallback = UserDefaults.standard.bool(forKey: "fallback") {
+    @Published var fallback = (UserDefaults.standard.object(forKey: "fallback") as? Bool) ?? true {
         didSet { UserDefaults.standard.set(fallback, forKey: "fallback"); reset() }
     }
     @Published var serviceStatus = ServiceClient.daemon.status
