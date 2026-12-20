@@ -1,4 +1,5 @@
 import SwiftUI
+import ServiceManagement
 import CoreWLAN
 import CoreLocation
 
@@ -99,9 +100,27 @@ struct Editor: View {
             if control.enabled {
                 Toggle("未知 Wi-Fi 恢复 DHCP 和自动 DNS", isOn: $control.fallback)
             }
+            HStack {
+                switch control.serviceStatus {
+                case .enabled:
+                    Text("免重复授权 · 已启用")
+                    Spacer()
+                    Button("测试连接") { control.checkService() }
+                    Button("卸载服务") { control.toggleService() }
+                case .requiresApproval:
+                    Text("后台服务待批准")
+                    Spacer()
+                    Button("打开登录项") { SMAppService.openSystemSettingsLoginItems() }
+                    Button("取消注册") { control.toggleService() }
+                default:
+                    Text("按次授权")
+                    Spacer()
+                    Button("启用免重复授权") { control.toggleService() }
+                }
+            }
             if !control.monitorError.isEmpty { Text(control.monitorError).font(.caption).foregroundStyle(.orange) }
             Text(control.status.isEmpty ? "立即应用使用当前表单，自动切换使用已保存的配置。" : control.status)
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        }.disabled(control.busy).padding(20).frame(width: 460).onAppear { refresh() }
+        }.disabled(control.busy).padding(20).frame(width: 460).onAppear { control.updateService(); refresh() }
     }
 }

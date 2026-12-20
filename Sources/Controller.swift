@@ -43,6 +43,33 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
     @Published var fallback = UserDefaults.standard.bool(forKey: "fallback") {
         didSet { UserDefaults.standard.set(fallback, forKey: "fallback"); reset() }
     }
+    @Published var serviceStatus = ServiceClient.daemon.status
+    func updateService() {
+        serviceStatus = ServiceClient.daemon.status
+    }
+
+    func toggleService() {
+        let daemon = ServiceClient.daemon
+        do {
+            if daemon.status == .enabled || daemon.status == .requiresApproval {
+                try daemon.unregister()
+            } else {
+                try daemon.register()
+            }
+            updateService()
+            if serviceStatus == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+        } catch { status = error.localizedDescription; print(error); fflush(stdout) }
+    }
+
+    func checkService() {
+        DispatchQueue.global().async {
+            let result: String
+            do { result = try ServiceClient.call() }
+            catch { result = error.localizedDescription }
+            DispatchQueue.main.async { self.status = result }
+        }
+    }
+
     private let writer = NetworkWriter()
     private var handled = false
     private let wifi = CWWiFiClient.shared()
@@ -81,6 +108,20 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
     override init() {
         super.init()
         location.delegate = self
+        if CommandLine.arguments.contains("--register-service") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                if ![.enabled, .requiresApproval].contains(ServiceClient.daemon.status) { self.toggleService() }
+                print("registration",ServiceClient.daemon.status.rawValue,self.status); fflush(stdout)
+                NSLog("WiFiProfiles service status %ld", ServiceClient.daemon.status.rawValue)
+            }
+        }
+        if CommandLine.arguments.contains("--probe-service") {
+            DispatchQueue.global().asyncAfter(deadline: .now() + 2) {
+                do {
+                    for _ in 0..<2 { print("probe",try ServiceClient.call()); fflush(stdout) }
+                } catch { print("probe failed",error); fflush(stdout) }
+            }
+        }
         if CommandLine.arguments.contains("--request-location") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.requestLocation() }
         }
@@ -136,11 +177,20 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
         status = "正在申请授权并检查配置…"
         DispatchQueue.global(qos: .userInitiated).async { [self] in
             let message: String
-            do { message = try writer.apply(profile, to: target) + " · " + target.name }
+            do {
+                let result: String
+                switch ServiceClient.daemon.status {
+                case .enabled: result = try ServiceClient.call(profile, link: target)
+                case .requiresApproval: throw Failure("请先批准后台服务")
+                default: result = try writer.apply(profile, to: target)
+                }
+                message = result + " · " + target.name
+            }
             catch { message = error.localizedDescription }
             DispatchQueue.main.async { [self] in
                 busy = false
                 if link == target { status = message }
+                if CommandLine.arguments.contains("--probe-service") { print("apply", message); fflush(stdout) }
                 if !handled { schedule() }
             }
         }
@@ -151,7 +201,7 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
         do {
             if on { try app.register() } else { try app.unregister() }
             status = app.status == .requiresApproval ? "请在系统设置的登录项中允许启动" : ""
-        } catch { status = error.localizedDescription }
+        } catch { status = error.localizedDescription; print(error); fflush(stdout) }
         login = app.status == .enabled
     }
 }

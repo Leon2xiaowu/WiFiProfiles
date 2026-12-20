@@ -44,12 +44,17 @@ final class NetworkWriter {
 
     func apply(_ profile: Profile, to link: Link) throws -> String {
         guard profile.valid, profile.ssid == link.name else { throw Failure("配置无效或网络不匹配") }
+        #if DAEMON
+        let session = SCPreferencesCreate(nil, "WiFiProfiles" as CFString, nil)
+        #else
         if authorization == nil {
             guard AuthorizationCreate(nil, nil, [], &authorization) == errAuthorizationSuccess else {
                 throw Failure("无法初始化系统授权")
             }
         }
-        guard let prefs = SCPreferencesCreateWithAuthorization(nil, "WiFiProfiles" as CFString, nil, authorization),
+        let session = SCPreferencesCreateWithAuthorization(nil, "WiFiProfiles" as CFString, nil, authorization)
+        #endif
+        guard let prefs = session,
               SCPreferencesLock(prefs, false) else { throw Failure("未获授权或网络设置正在使用中，请重试") }
         defer { SCPreferencesUnlock(prefs) }
         guard let set = SCNetworkSetCopyCurrent(prefs),
@@ -68,12 +73,22 @@ final class NetworkWriter {
         let ip = oldV as NSDictionary? ?? [:]
         let dns = oldD as NSDictionary? ?? [:]
         let (nextV, nextD) = profile.settings(ip: ip, resolver: dns)
-        guard Link.read() == link else { throw Failure("网络已变化，已取消") }
+        func stillConnected() -> Bool {
+            #if DAEMON
+            guard let wifi = CWWiFiClient.shared().interface(), wifi.interfaceName == link.device,
+                  wifi.powerOn(), wifi.wlanChannel() != nil else { return false }
+            // Location permission belongs to the GUI. Check SSID here when available.
+            return wifi.ssid().map { $0 == link.name } ?? true
+            #else
+            return Link.read() == link
+            #endif
+        }
+        guard stillConnected() else { throw Failure("网络已变化，已取消") }
         if ip == nextV && dns == nextD { return "配置已匹配" }
         guard SCNetworkProtocolSetConfiguration(v, nextV),
               SCNetworkProtocolSetConfiguration(d, nextD),
               SCPreferencesCommitChanges(prefs) else { throw Failure("无法写入网络设置，请检查授权") }
-        guard Link.read() == link, SCPreferencesApplyChanges(prefs) else {
+        guard stillConnected(), SCPreferencesApplyChanges(prefs) else {
             let restored = SCNetworkProtocolSetConfiguration(v, oldV)
                 && SCNetworkProtocolSetConfiguration(d, oldD)
                 && SCPreferencesCommitChanges(prefs) && SCPreferencesApplyChanges(prefs)

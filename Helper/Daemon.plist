@@ -1,0 +1,5 @@
+<plist version="1.0"><dict>
+<key>Label</key><string>local.leon.WiFiProfiles.network</string>
+<key>BundleProgram</key><string>Contents/MacOS/NetworkService</string>
+<key>MachServices</key><dict><key>local.leon.WiFiProfiles.network</key><true/></dict>
+</dict></plist>
