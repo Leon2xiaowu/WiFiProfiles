@@ -1,7 +1,35 @@
 import SwiftUI
+import CoreLocation
 import ServiceManagement
 
-final class Controller: ObservableObject {
+final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate {
+    private let location = CLLocationManager()
+    @Published var locationLabel = "请求定位权限"
+
+    func requestLocation() {
+        NSApp.activate(ignoringOtherApps: true)
+        if location.authorizationStatus == .notDetermined && locationLabel == "请求定位权限" {
+            status = "已请求定位授权。若未弹窗，请打开定位设置。"
+            locationLabel = "打开定位设置"
+            location.requestWhenInUseAuthorization()
+        } else {
+            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices")!)
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        switch manager.authorizationStatus {
+        case .notDetermined: return
+        case .denied, .restricted:
+            locationLabel = "打开定位设置"
+            status = "定位不可用，请检查系统定位服务和 WiFiProfiles 权限。"
+        default:
+            locationLabel = "打开定位设置"
+            poll()
+            status = link == nil ? "定位已授权，请确认已连接 Wi-Fi。" : "定位已授权"
+        }
+    }
+
     @Published var link: Link?
     @Published var status = ""
     @Published var login = SMAppService.mainApp.status == .enabled
@@ -16,7 +44,12 @@ final class Controller: ObservableObject {
     private var handled = false
     private var timer: Timer?
 
-    init() {
+    override init() {
+        super.init()
+        location.delegate = self
+        if CommandLine.arguments.contains("--request-location") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.requestLocation() }
+        }
         poll()
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.poll() }
     }

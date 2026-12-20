@@ -4,7 +4,7 @@ macOS 13+ 原生菜单栏工具，无第三方依赖。用 Xcode 打开 Package.
 
 ```sh
 ./build.sh
-open .build/WiFiProfiles.app
+open dist/WiFiProfiles.app
 ```
 
 从菜单栏滑杆图标打开，授权定位后刷新，载入当前 Wi-Fi。手动 IPv4 要求网关在同一子网。DNS 使用英文逗号分隔的 IPv4 地址，留空清除手动 DNS。立即应用会写入当前表单，不保存。保存以 SSID 为键，同名覆盖。

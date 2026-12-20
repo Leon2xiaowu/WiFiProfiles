@@ -21,7 +21,6 @@ struct Editor: View {
     @AppStorage("profiles") private var data = Data()
     private var draft = State(initialValue: Profile())
     @ObservedObject var control: Controller
-    private let location = CLLocationManager()
 
     private var profiles: [String: Profile] {
         (try? JSONDecoder().decode([String: Profile].self, from: data)) ?? [:]
@@ -45,7 +44,7 @@ struct Editor: View {
                 if let current = control.link?.name {
                     Button("载入") { draft.wrappedValue = profiles[current] ?? Profile(ssid: current) }
                 } else {
-                    Button("请求定位权限") { location.requestWhenInUseAuthorization() }
+                    Button(control.locationLabel) { control.requestLocation() }
                 }
             }
             Divider()
