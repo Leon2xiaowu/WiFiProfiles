@@ -19,6 +19,7 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        AppLog.app.notice("定位授权状态 \(manager.authorizationStatus.rawValue)")
         switch manager.authorizationStatus {
         case .notDetermined: return
         case .denied, .restricted:
@@ -45,7 +46,11 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
     }
     @Published var serviceStatus = ServiceClient.daemon.status
     func updateService() {
-        serviceStatus = ServiceClient.daemon.status
+        let current = ServiceClient.daemon.status
+        if current != serviceStatus {
+            AppLog.service.notice("后台服务状态变更为 \(current.rawValue)")
+        }
+        serviceStatus = current
     }
 
     func toggleService() {
@@ -58,7 +63,10 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
             }
             updateService()
             if serviceStatus == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
-        } catch { status = error.localizedDescription; print(error); fflush(stdout) }
+        } catch {
+            status = error.localizedDescription
+            AppLog.app.error("更改后台服务注册状态失败，错误码 \((error as NSError).code)")
+        }
     }
 
     func checkService() {
@@ -81,7 +89,10 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
         monitorError = ""
         for event in [CWEventType.ssidDidChange, .linkDidChange, .powerDidChange] {
             do { try wifi.startMonitoringEvent(with: event) }
-            catch { monitorError = "Wi-Fi 监听异常，请刷新重试：" + error.localizedDescription }
+            catch {
+                AppLog.wifi.error("监听事件 \(event.rawValue) 失败，错误码 \((error as NSError).code)")
+                monitorError = "Wi-Fi 监听异常，请刷新重试：" + error.localizedDescription
+            }
         }
     }
 
@@ -96,6 +107,7 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
     func clientConnectionInvalidated() { reconnect() }
 
     private func reconnect() {
+        AppLog.wifi.warning("Wi-Fi 监听连接断开，准备重新订阅")
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             self?.subscribe()
             self?.refresh()
@@ -107,12 +119,13 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
 
     override init() {
         super.init()
+        AppLog.app.notice("应用启动，自动切换 \(self.enabled)，后台服务状态 \(self.serviceStatus.rawValue)")
+        configureNotifications()
         location.delegate = self
         if CommandLine.arguments.contains("--register-service") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 if ![.enabled, .requiresApproval].contains(ServiceClient.daemon.status) { self.toggleService() }
                 print("registration",ServiceClient.daemon.status.rawValue,self.status); fflush(stdout)
-                NSLog("WiFiProfiles service status %ld", ServiceClient.daemon.status.rawValue)
             }
         }
         if CommandLine.arguments.contains("--probe-service") {
@@ -141,6 +154,7 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
         if !monitorError.isEmpty { subscribe() }
         let now = Link.read()
         if link != now {
+            AppLog.wifi.notice("连接变化，当前可读取 Wi-Fi \(now != nil)")
             link = now
             handled = false
             status = ""
@@ -162,12 +176,20 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
         handled = true
         let bytes = UserDefaults.standard.data(forKey: "profiles") ?? Data("{}".utf8)
         guard let items = try? JSONDecoder().decode([String: Profile].self, from: bytes) else {
+            AppLog.profile.error("配置解码失败，暂停切换")
             status = "无法读取配置，已暂停切换"
             return
         }
-        if let saved = items[now.name] { apply(saved) }
-        else if fallback { apply(Profile(ssid: now.name)) }
-        else { status = "无匹配配置，保留系统设置" }
+        if let saved = items[now.name] {
+            AppLog.profile.notice("匹配到已保存配置")
+            apply(saved)
+        } else if fallback {
+            AppLog.profile.notice("无匹配配置，回退到 DHCP")
+            apply(Profile(ssid: now.name))
+        } else {
+            AppLog.profile.notice("无匹配配置，保留系统设置")
+            status = "无匹配配置，保留系统设置"
+        }
     }
 
     func apply(_ profile: Profile) {
@@ -179,14 +201,23 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
             let message: String
             do {
                 let result: String
-                switch ServiceClient.daemon.status {
+                let service = ServiceClient.daemon.status
+                AppLog.profile.notice("开始应用配置，后台服务状态 \(service.rawValue)")
+                switch service {
                 case .enabled: result = try ServiceClient.call(profile, link: target)
                 case .requiresApproval: throw Failure("请先批准后台服务")
                 default: result = try writer.apply(profile, to: target)
                 }
+                AppLog.profile.notice("应用配置成功，\(result, privacy: .private)")
+                if result == NetworkWriter.appliedMessage {
+                    notifyApplied(automatic: profile.automatic)
+                }
                 message = result + " · " + target.name
             }
-            catch { message = error.localizedDescription }
+            catch {
+                AppLog.profile.error("应用配置失败，\(error.localizedDescription, privacy: .private)")
+                message = error.localizedDescription
+            }
             DispatchQueue.main.async { [self] in
                 busy = false
                 if link == target { status = message }
@@ -201,7 +232,10 @@ final class Controller: NSObject, ObservableObject, CLLocationManagerDelegate, C
         do {
             if on { try app.register() } else { try app.unregister() }
             status = app.status == .requiresApproval ? "请在系统设置的登录项中允许启动" : ""
-        } catch { status = error.localizedDescription; print(error); fflush(stdout) }
+        } catch {
+            status = error.localizedDescription
+            AppLog.app.error("更改登录启动设置失败，错误码 \((error as NSError).code)")
+        }
         login = app.status == .enabled
     }
 }

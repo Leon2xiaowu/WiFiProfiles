@@ -37,6 +37,7 @@ struct Failure: LocalizedError {
 }
 
 final class NetworkWriter {
+    static let appliedMessage = "已应用"
     private var authorization: AuthorizationRef?
     deinit {
         if let authorization { AuthorizationFree(authorization, []) }
@@ -94,6 +95,6 @@ final class NetworkWriter {
                 && SCPreferencesCommitChanges(prefs) && SCPreferencesApplyChanges(prefs)
             throw Failure(restored ? "应用失败，已恢复原配置" : "恢复失败，请检查系统网络设置")
         }
-        return "已应用"
+        return Self.appliedMessage
     }
 }

@@ -45,3 +45,19 @@ swiftc Sources/Profile.swift Sources/Network.swift Tests/Checks.swift -o .build/
 swiftc Sources/Network.swift Sources/Profile.swift Sources/AddressCheck.swift Tests/Addresses.swift -o .build/addresses
 .build/addresses
 ```
+
+## 查看日志
+
+打开 macOS「控制台」（Console），在左侧选择本机，点击「开始」后重新打开 WiFiProfiles 或复现问题。在搜索框输入 `local.leon.WiFiProfiles`，将搜索条件设为「子系统」，即可同时查看主应用和后台网络服务的日志。
+
+按类别可进一步筛选应用启动和权限（App）、连接和监听（WiFi）、配置匹配和应用（Profile）、后台服务（Service）。日志不直接记录 Wi-Fi 名称、IP 或 DNS 地址，动态错误详情可能显示为 `<private>`。
+
+也可以在终端实时查看：
+
+```sh
+/usr/bin/log stream --style compact --predicate 'subsystem == "local.leon.WiFiProfiles"'
+```
+
+## 配置成功通知
+
+首次成功写入并应用 Wi-Fi 配置时，WiFiProfiles.app 会请求通知权限。允许后，自动切换和手动应用成功时都会显示通知，说明当前 IPv4 模式。通知不显示网络名称或地址。配置已匹配、应用失败或回滚时不会通知。可在「系统设置 → 通知 → WiFiProfiles」中更改权限。
