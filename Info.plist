@@ -1,4 +1,7 @@
 <plist version="1.0"><dict>
+<key>CFBundleName</key><string>WiFiProfiles</string>
+<key>CFBundleDisplayName</key><string>WiFiProfiles</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>读取当前 Wi-Fi 名称以匹配网络配置。</string>
 <key>CFBundleExecutable</key><string>WiFiProfiles</string>
 <key>CFBundleIdentifier</key><string>local.leon.WiFiProfiles</string>
 <key>CFBundlePackageType</key><string>APPL</string>
