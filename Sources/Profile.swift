@@ -1,6 +1,6 @@
 import Foundation
 
-struct Profile: Codable {
+struct Profile: Codable, Equatable {
     var ssid = ""
     var automatic = true
     var ip = ""

@@ -32,3 +32,16 @@ swiftc Sources/Profile.swift Sources/Network.swift Tests/Checks.swift -o .build/
 系统通过 SMAppService 管理按需启动的 root 服务。双方校验签名证书及标识，服务限定构建账户和当前控制台用户。GUI 负责读取 SSID，后台服务无法读取 SSID 时依赖 GUI 的匹配结果。请保护本地账户、偏好设置和签名钥匙串。服务允许客户端提交手动配置，不限于已保存的配置。使用前确认同名热点风险。
 
 开发检查可使用 --probe-service 启动参数进行两次只读连接测试。运行测试时应关闭自动切换，避免正常的启动匹配写入网络。
+
+## 手动 IPv4 检测
+
+在当前 Wi-Fi 的手动表单中填写有效配置，停止输入约 0.65 秒后，应用使用系统 ping 和 ARP 记录检查该地址。检测到冲突时暂停表单保存和立即应用。点击「查找并填入」会在同一子网尝试最多三个候选，跳过网络地址、广播地址、本机、网关及配置中的 DNS。只回填表单，不保存或应用。开启自动切换时，随后保存会触发重新匹配。
+
+检测范围仅限当前连接的子网，不检查后台切换时的已保存配置。离线设备、客户端隔离和 DHCP 租约可能导致漏判，缓存也可能导致误判。建议在路由器上保留静态地址。检测失败时可自行核实后手动配置。
+
+运行离线测试（不发送探测）。
+
+```sh
+swiftc Sources/Network.swift Sources/Profile.swift Sources/AddressCheck.swift Tests/Addresses.swift -o .build/addresses
+.build/addresses
+```

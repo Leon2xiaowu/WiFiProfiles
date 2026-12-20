@@ -21,6 +21,7 @@ struct WiFiProfiles: App {
 struct Editor: View {
     @AppStorage("profiles") private var data = Data()
     private var draft = State(initialValue: Profile())
+    private var blocked = State(initialValue: false)
     @ObservedObject var control: Controller
 
     private var profiles: [String: Profile] {
@@ -64,6 +65,7 @@ struct Editor: View {
                     TextField("IP 地址", text: draft.projectedValue.ip)
                     TextField("子网掩码", text: draft.projectedValue.mask)
                     TextField("路由器", text: draft.projectedValue.router)
+                    AddressRow(profile: draft.projectedValue, link: control.link, blocked: blocked.projectedValue)
                 }
                 TextField("DNS", text: draft.projectedValue.dns, prompt: Text("留空自动，多个 IPv4 用英文逗号分隔"))
             }
@@ -87,7 +89,7 @@ struct Editor: View {
                     items[draft.wrappedValue.ssid] = draft.wrappedValue
                     if let encoded = try? JSONEncoder().encode(items) { data = encoded
                         control.reset() }
-                }.disabled(!draft.wrappedValue.valid).buttonStyle(.borderedProminent)
+                }.disabled(blocked.wrappedValue || !draft.wrappedValue.valid).buttonStyle(.borderedProminent)
             }
             Divider()
             HStack {
@@ -95,7 +97,7 @@ struct Editor: View {
                 Toggle("登录时启动", isOn: Binding(get: { control.login }, set: control.setLogin))
                 Spacer()
                 Button("立即应用") { control.apply(draft.wrappedValue) }
-                    .disabled(!draft.wrappedValue.valid || draft.wrappedValue.ssid != control.link?.name)
+                    .disabled(blocked.wrappedValue || !draft.wrappedValue.valid || draft.wrappedValue.ssid != control.link?.name)
             }
             if control.enabled {
                 Toggle("未知 Wi-Fi 恢复 DHCP 和自动 DNS", isOn: $control.fallback)
