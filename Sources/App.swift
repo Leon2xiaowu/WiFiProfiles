@@ -42,7 +42,13 @@ struct WiFiProfiles: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let control = Controller()
+    // Controller reads preferences during initialization and immediately checks the network.
+    let control: Controller = {
+        if Bundle.main.bundleIdentifier == PreferencesMigration.currentDomain {
+            PreferencesMigration.run(defaults: .standard, destination: PreferencesMigration.currentDomain)
+        }
+        return Controller()
+    }()
     private var panel: NSWindow?
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

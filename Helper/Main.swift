@@ -14,7 +14,7 @@ final class Service: NSObject, NSXPCListenerDelegate, NetworkProtocol {
             AppLog.service.error("拒绝非当前授权用户的连接")
             return false
         }
-        c.setCodeSigningRequirement("identifier \"local.leon.WiFiProfiles\" and " + signer)
+        c.setCodeSigningRequirement("identifier \"com.leon.WiFiProfiles\" and " + signer)
         c.exportedInterface = NSXPCInterface(with: NetworkProtocol.self)
         c.exportedObject = self
         c.resume()

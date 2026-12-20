@@ -13,7 +13,7 @@ id=$(security find-identity -p codesigning | awk '/"WiFiProfiles Local Signing"/
 cat > .build/Identity.swift <<SWIFT
 let signer = "certificate leaf = H\"$id\""
 SWIFT
-service=local.leon.WiFiProfiles.network
+service=com.leon.WiFiProfiles.network
 cp Helper/Daemon.plist "$daemons/$service.plist"
 cp Info.plist "$app/Contents/"
 mkdir -p "$app/Contents/Resources"

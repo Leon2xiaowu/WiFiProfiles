@@ -1,9 +1,13 @@
 WiFiProfiles · macOS 13+ · Apple Silicon
 
+从 1.0 升级时，先在旧版点「卸载服务」（如已启用），关闭「登录时启动」并退出。替换应用后，首次启动会自动复制旧版保存的 Wi-Fi 配置、自动切换、未知网络回退和菜单栏图标设置。旧数据保留。请重新允许定位和通知，按需重新开启登录启动和后台服务。
+
 拖入 Applications，推出磁盘映像，再从「应用程序」打开。无需创建或安装证书。
 这是未公证的自签名应用。仅在确认来源和校验值后，如系统拦截，可在「系统设置 → 隐私与安全性」中查看是否提供「仍要打开」。
 启动前请记录 IP 和 DNS。未知网络默认恢复 DHCP 和自动 DNS。如果依赖固定 IP，请先断开 Wi-Fi，启动后关闭自动切换，再联网配置。
 允许定位以读取 Wi-Fi 名称。后台服务可选，启用后按系统提示批准并测试连接。
+
+Upgrading from 1.0? Uninstall the old service (卸载服务) if enabled, disable launch at login and quit before replacing the app. First launch copies saved profiles, automatic switching, unknown-network fallback and menu bar visibility. Original settings are preserved. Grant location and notification access again and re-enable login and background service options as needed.
 
 Drag the app to Applications, eject the image and open the installed copy. No certificate installation is needed.
 This self-signed app is not notarized. Verify its source and checksum before using Open Anyway in Privacy & Security if offered.

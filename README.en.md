@@ -12,6 +12,8 @@ WiFiProfiles is a native macOS menu bar app that switches IPv4 and DNS settings 
 
 Requires an Apple Silicon Mac running macOS 13 or later. **The app is already signed. You do not need to sign it or install a certificate.** The interface is in Chinese.
 
+Upgrading from 1.0? Uninstall the old service (卸载服务) if enabled, disable launch at login and quit before replacing the app. First launch copies saved profiles, automatic switching, unknown-network fallback and menu bar visibility. Original settings are preserved. Grant location and notification access again and re-enable login and background service options as needed.
+
 1. Open `WiFiProfiles.dmg` and drag WiFiProfiles into Applications.
 2. Eject the disk image. Read the network warning below before opening the app.
 
@@ -43,7 +45,7 @@ Before moving or deleting the app, disable launch at login, click Uninstall Serv
 - **Need diagnostics?** The app requests notification permission after the first successful write. Notifications omit SSIDs and addresses. Filter Console by the subsystem below or stream logs in Terminal.
 
 ```sh
-/usr/bin/log stream --style compact --predicate 'subsystem == "local.leon.WiFiProfiles"' --level info
+/usr/bin/log stream --style compact --predicate 'subsystem == "com.leon.WiFiProfiles"' --level info
 ```
 
 ## Build from source (developers only)

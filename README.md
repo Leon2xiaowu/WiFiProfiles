@@ -12,6 +12,8 @@ WiFiProfiles 是一款原生 macOS 菜单栏工具，按 Wi-Fi 名称（SSID）�
 
 适用于搭载 Apple Silicon 的 Mac，要求 macOS 13 或更高版本。**安装包里的应用已签名，无需自行签名或安装证书。**
 
+从 1.0 升级时，先在旧版点「卸载服务」（如已启用），关闭「登录时启动」并退出。替换应用后，首次启动会自动复制旧版保存的 Wi-Fi 配置、自动切换、未知网络回退和菜单栏图标设置。旧数据保留。请重新允许定位和通知，按需重新开启登录启动和后台服务。
+
 1. 双击打开 `WiFiProfiles.dmg`，将 WiFiProfiles 拖到「应用程序」。
 2. 推出磁盘映像。打开应用前，请先阅读下方的网络设置提醒。
 
@@ -43,7 +45,7 @@ WiFiProfiles 是一款原生 macOS 菜单栏工具，按 Wi-Fi 名称（SSID）�
 - **如何排查？** 首次成功写入后会请求通知权限。通知不显示 SSID 或地址。可在「控制台」按下方子系统筛选，或运行以下命令查看实时日志。
 
 ```sh
-/usr/bin/log stream --style compact --predicate 'subsystem == "local.leon.WiFiProfiles"' --level info
+/usr/bin/log stream --style compact --predicate 'subsystem == "com.leon.WiFiProfiles"' --level info
 ```
 
 ## 从源码构建（仅限开发者）

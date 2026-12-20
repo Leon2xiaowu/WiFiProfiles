@@ -1,6 +1,6 @@
 import Foundation
 
-let serviceID = "local.leon.WiFiProfiles.network"
+let serviceID = "com.leon.WiFiProfiles.network"
 @objc(WFPNetworkProtocol) protocol NetworkProtocol {
     func configure(_ data: Data, device: String, reply: @escaping (Bool, String) -> Void)
     func probe(_ reply: @escaping (Bool, String) -> Void)
