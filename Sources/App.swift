@@ -27,7 +27,7 @@ struct Editor: View {
     }
 
     private func refresh() {
-        control.poll()
+        control.refresh()
     }
 
     var body: some View {
@@ -99,6 +99,7 @@ struct Editor: View {
             if control.enabled {
                 Toggle("未知 Wi-Fi 恢复 DHCP 和自动 DNS", isOn: $control.fallback)
             }
+            if !control.monitorError.isEmpty { Text(control.monitorError).font(.caption).foregroundStyle(.orange) }
             Text(control.status.isEmpty ? "立即应用使用当前表单，自动切换使用已保存的配置。" : control.status)
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }.disabled(control.busy).padding(20).frame(width: 460).onAppear { refresh() }
