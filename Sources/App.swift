@@ -6,13 +6,30 @@ import CoreLocation
 @main
 struct WiFiProfiles: App {
     private let control = Controller()
+    private static let menuIcon: NSImage = {
+        let icon = NSImage(size: NSSize(width: 24, height: 18), flipped: false) { _ in
+            let wifi = NSImage(systemSymbolName: "wifi", accessibilityDescription: nil)
+            let gear = NSImage(systemSymbolName: "gearshape.fill", accessibilityDescription: nil)
+            wifi?.draw(in: NSRect(x: 0, y: 2, width: 21, height: 16))
+
+            // Leave a transparent gap around the gear on both light and dark menu bars.
+            let badge = NSRect(x: 13, y: 0, width: 11, height: 11)
+            NSGraphicsContext.saveGraphicsState()
+            NSBezierPath(ovalIn: badge.insetBy(dx: -0.5, dy: -0.5)).addClip()
+            NSGraphicsContext.current?.cgContext.clear(badge.insetBy(dx: -1, dy: -1))
+            NSGraphicsContext.restoreGraphicsState()
+            gear?.draw(in: badge)
+            return true
+        }
+        icon.isTemplate = true
+        return icon
+    }()
+
     var body: some Scene {
         MenuBarExtra {
             Editor(control: control)
         } label: {
-            Image(systemName: "slider.horizontal.3")
-                .font(.system(size: 17, weight: .medium))
-                .imageScale(.large)
+            Image(nsImage: Self.menuIcon)
                 .accessibilityLabel("WiFiProfiles")
         }.menuBarExtraStyle(.window)
     }

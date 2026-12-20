@@ -15,6 +15,8 @@ SWIFT
 service=local.leon.WiFiProfiles.network
 cp Helper/Daemon.plist "$daemons/$service.plist"
 cp Info.plist "$app/Contents/"
+mkdir -p "$app/Contents/Resources"
+cp Assets/AppIcon.icns "$app/Contents/Resources/"
 swiftc -O -parse-as-library -D DAEMON Helper/Main.swift Sources/{IPC,Profile,Network}.swift .build/Identity.swift -o "$mac/NetworkService"
 swiftc -O -parse-as-library Sources/*.swift .build/Identity.swift -o "$mac/WiFiProfiles"
 codesign -f -o runtime -s "$id" -i "$service" "$mac/NetworkService"

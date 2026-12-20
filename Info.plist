@@ -1,6 +1,7 @@
 <plist version="1.0"><dict>
 <key>CFBundleShortVersionString</key><string>1.0</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+<key>CFBundleIconFile</key><string>AppIcon.icns</string>
 <key>CFBundleName</key><string>WiFiProfiles</string>
 <key>CFBundleDisplayName</key><string>WiFiProfiles</string>
 <key>NSLocationWhenInUseUsageDescription</key><string>读取当前 Wi-Fi 名称以匹配网络配置。</string>
